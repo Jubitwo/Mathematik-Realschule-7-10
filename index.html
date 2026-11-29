@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-lo-mintext-in=".lab figure" data-lo-mintext-px="12">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -86,6 +86,7 @@
     @media print{.lab-panel,.lab-views,.lab-step-control,.lab-jump{display:none!important}.lab-steps li[hidden]{display:list-item!important}.lab{break-inside:avoid;background:none}}
     @media print{body{background:#fff;color:#000;font-size:11pt}header{background:none;color:#000;padding:0}header p{color:#333}.layout{display:block;padding:0}aside,.tabs,.actions,.nav-end,.graph-controls,.check-button,.skip,#overview-button{display:none!important}.panel{border:0;padding:0}.section[hidden]{display:block}.section{break-before:auto;margin:25px 0}.task,.example,.deep,.rule{break-inside:avoid;background:#fff;color:#000}details>*{display:block}footer{padding:0}.notice{background:none}.muted{color:#333}}
   </style>
+
 
 
 
@@ -190,14 +191,40 @@ h1{letter-spacing:-.015em}
 .lab-slider output{font-weight:700}
 aside,.panel{border-color:var(--lo-linie)}
 .grades button[aria-pressed="true"],.grades button.active,.level-button[aria-pressed="true"]{color:#fff!important}
+/* ---- Schülergerecht ---- */
+.stufen-wahl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 14px}
+.stufen-titel{font-weight:700;color:var(--lo-tinte)}
+.stufen-wahl button{min-height:42px;padding:6px 14px;border-radius:999px;border:2px solid var(--lo-blau);background:var(--lo-karte);color:var(--lo-blau);font-weight:700}
+.stufen-wahl button[aria-pressed="true"]{background:var(--lo-blau);color:#fff}
+.stufen-wahl button:disabled{opacity:.45;border-style:dashed}
+.alle-themen{display:none;margin:0 0 10px;min-height:42px;padding:6px 14px;border-radius:999px;border:2px solid var(--lo-blau);background:var(--lo-karte);color:var(--lo-blau);font-weight:700}
+.alle-themen.immer{display:inline-block}
+.vorwissen{background:var(--lo-gelb-hell);border-left:6px solid var(--lo-gelb);padding:10px 14px;border-radius:8px}
+.so-gehts{margin:8px 0;padding:8px 12px;border:1px solid var(--lo-linie);border-radius:10px;background:var(--lo-karte)}
+.so-gehts summary{font-weight:700;cursor:pointer}
+.task-guide{font-size:.95rem;color:var(--lo-grau)}
+.lehrkraft-link{margin-left:8px;font-size:.88rem;color:var(--lo-grau);text-decoration:underline}
+.lk-tabelle{border-collapse:collapse;font-size:.9rem;width:100%}
+.lk-tabelle th,.lk-tabelle td{border-bottom:1px solid var(--lo-linie);padding:6px 8px;text-align:left;vertical-align:top}
+.tabs .tab{font-weight:700}
+@media (max-width:860px){
+  body.thema-offen aside{display:none}
+  .alle-themen{display:inline-block}
+  .panel{padding:16px!important}
+  /* Modell: Bild bleibt beim Scrollen oben, Ergebnis unten sichtbar */
+  .lab-grid figure{position:sticky;top:0;z-index:3;background:var(--lo-karte);margin:0;padding:4px 0;box-shadow:0 6px 8px -6px rgb(23 33 46 / 25%)}
+  .lab-grid figure svg{max-height:36vh;width:100%}
+  .lab-summary{position:sticky;bottom:0;z-index:3;box-shadow:0 -6px 8px -6px rgb(23 33 46 / 25%)}
+  .lab-head p{font-size:.95rem}
+}
 </style>
 </head>
 <body>
   <a class="skip" href="#main">Direkt zum Lerninhalt</a>
   <header>
-    <div class="eyebrow">Entdecken · Verstehen · Anwenden</div>
+    <div class="eyebrow">Mathe · Klasse 7 bis 10 <a class="lehrkraft-link" href="#lehrkraefte">👩‍🏫 Für Lehrkräfte</a></div>
     <h1>MatheKompass</h1>
-    <p>Deine Mathematik-Lernwerkstatt für die Realschule in Baden-Württemberg · Klassen 7 bis 10. Wähle deinen Jahrgang, entdecke ein Thema und lerne in deinem Tempo.</p>
+    <p>Wähle deine Klasse und ein Thema. Probier aus, übe und knoble in deinem Tempo.</p>
   </header>
   <div class="layout">
     <aside aria-label="Jahrgang und Themen">
@@ -205,7 +232,7 @@ aside,.panel{border-color:var(--lo-linie)}
       <div class="grades" id="grades" role="group" aria-label="Klassenstufe"></div>
       <label for="search">2. Thema suchen</label>
       <input id="search" type="search" placeholder="z. B. Prozent, Dreieck …" aria-describedby="search-info">
-      <p id="search-info" class="small muted">Jahrgang 7–9: Der Landesbildungsplan fasst die Standards in einer gemeinsamen Gruppe zusammen. Der Pfad nach Einzeljahren ist ein Vorschlag, keine verbindliche Landeszuordnung.</p>
+      <p id="search-info" class="small muted">Tippe ein Stichwort ein, z. B. Prozent.</p><template id="lk-jahrgang"><p>Jahrgang 7–9: Der Landesbildungsplan fasst die Standards in einer gemeinsamen Gruppe zusammen. Der Pfad nach Einzeljahren ist ein Vorschlag, keine verbindliche Landeszuordnung.</p></template>
       <p id="list-count" class="small muted" role="status"></p>
       <ul class="topic-list" id="topic-list"></ul>
       <button id="overview-button" class="secondary" type="button">Jahrgangsübersicht</button>
@@ -216,20 +243,21 @@ aside,.panel{border-color:var(--lo-linie)}
       <button id="reset-progress" class="secondary small" type="button">Fortschritt zurücksetzen</button>
     </aside>
     <main id="main" tabindex="-1">
-      <div class="notice small"><strong>Orientierung am Bildungsplan Baden-Württemberg:</strong> Grundlage ist der Bildungsplan 2016, Mathematik Sekundarstufe I, Fassung vom 29. Februar 2024. Die verbindlichen inhaltsbezogenen Standards sind für Klassen <strong>7/8/9 gemeinsam</strong> und für Klasse 10 getrennt beschrieben. Die Jahrgangsauswahl unten ist deshalb ein Lernpfad-Vorschlag der Plattform, keine amtlich festgelegte Themenverteilung auf einzelne Schuljahre. G, M und E kennzeichnen unterschiedlich anspruchsvolle Standards; einzelne Kompetenzen gelten nur auf bestimmten Niveaus.</div>
+<template id="lk-orientierung">      <div class="notice small"><strong>Orientierung am Bildungsplan Baden-Württemberg:</strong> Grundlage ist der Bildungsplan 2016, Mathematik Sekundarstufe I, Fassung vom 29. Februar 2024. Die verbindlichen inhaltsbezogenen Standards sind für Klassen <strong>7/8/9 gemeinsam</strong> und für Klasse 10 getrennt beschrieben. Die Jahrgangsauswahl unten ist deshalb ein Lernpfad-Vorschlag der Plattform, keine amtlich festgelegte Themenverteilung auf einzelne Schuljahre. G, M und E kennzeichnen unterschiedlich anspruchsvolle Standards; einzelne Kompetenzen gelten nur auf bestimmten Niveaus.</div>
+</template>
       <div id="content" class="panel"></div>
       <noscript><p class="notice">Bitte aktiviere JavaScript. Die Themenauswahl und die Übungsauswertung benötigen JavaScript; die Datei braucht jedoch keine Internetverbindung.</p></noscript>
     </main>
   </div>
   <footer>
     <p>Offline nutzbar · Keine Anmeldung · Keine externen Bibliotheken, Schriften oder Datenübertragungen. Fortschritt bleibt, soweit der Browser dies erlaubt, lokal auf diesem Gerät.</p>
-    <details>
-      <summary>Hinweise für Lernende, Eltern und Lehrkräfte</summary>
+    <p><a href="#lehrkraefte">👩‍🏫 Für Lehrkräfte und Eltern</a></p>
+    <template id="lk-hinweise">
       <p>Die Texte und Aufgaben sind eigenständig formuliert. Dieses Lernangebot ersetzt weder das Schulbuch noch die schuleigene Jahresplanung. Die Übungsfilter G/M/E bilden die Niveaustufen lernfreundlich nach; sie sind kein Ersatz für die verbindliche Zuordnung jeder einzelnen Teilkompetenz im Bildungsplan. Themen mit Niveau- oder Schwerpunktvorbehalt sind eigens markiert. Konstruktionen, Begründungen und offene Aufgaben gehören ebenfalls zum Mathematiklernen und werden nicht allein durch Zahleneingaben geprüft.</p>
       <p>Arbeitsweise: Einführung lesen → Beispiel nachvollziehen → Übungen ohne Lösung bearbeiten → Vertiefung versuchen. Wiederhole bei Schwierigkeiten die genannten Voraussetzungen. Zeichne geometrische Figuren und notiere Einheiten. Bei gerundeten Aufgaben zählt die verlangte Genauigkeit.</p>
       <p>Der Themenbezug folgt den fünf offiziellen Leitideen: Zahl – Variable – Operation; Messen; Raum und Form; Funktionaler Zusammenhang; Daten und Zufall. Die Plattform ordnet Themen diesen Bereichen zu, zitiert aber keine amtlichen Kompetenzformulierungen. Im offiziellen <a href="https://www.bildungsplaene-bw.de/,Lde/LS/BP2016BW/ALLG/SEK1/M.V2" target="_blank" rel="noopener noreferrer">Bildungsplan Mathematik (Fassung 2024)</a> kannst du die <a href="https://www.bildungsplaene-bw.de/,Lde/BP2016BW_ALLG_SEK1_M_IK_7-8-9" target="_blank" rel="noopener noreferrer">Standards Klasse 7/8/9</a> und die <a href="https://www.bildungsplaene-bw.de/,Lde/BP2016BW_ALLG_SEK1_M_IK_10" target="_blank" rel="noopener noreferrer">Standards Klasse 10</a> nach G/M/E und Leitidee nachschlagen. Diese Links benötigen Internet.</p>
       <p>Die Druckfunktion druckt das aktuell gewählte Thema mit allen vier Lernabschnitten. Die automatische Auswertung prüft Zahlenergebnisse, nicht deinen Rechenweg. Zeichnungen, Erläuterungen und offene Aufgaben vergleichst du mit dem Lösungsweg und den Selbstcheck-Kriterien.</p>
-    </details>
+    </template>
   </footer>
   <script>
   "use strict";
@@ -847,11 +875,13 @@ aside,.panel{border-color:var(--lo-linie)}
   const search = document.getElementById("search");
   const main = document.getElementById("main");
   const storageKey = "mathekompass-v1";
-  const sections = [["intro","Einführung"],["explain","Erklärungen"],["practice","Übungen"],["depth","Vertiefung"]];
+  const sections = [["intro","1 · Worum geht’s"],["explain","2 · Ausprobieren"],["practice","3 · Üben"],["depth","4 · 🔥 Knobeln"]];
   let grade = 7;
   let selected = null;
   let activeSection = "intro";
+  const STUFE = { G: "🌱 Starter", M: "🚀 Könner", E: "🔥 Profi" };
   let practiceLevel = "alle";
+  try { const gespeichert = localStorage.getItem("mathekompass-stufe"); if (["alle","G","M","E"].includes(gespeichert)) practiceLevel = gespeichert; } catch (e) {}
   let progress = {};
   let storageAvailable = true;
   const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -906,13 +936,13 @@ aside,.panel{border-color:var(--lo-linie)}
   }
   function renderOverview(focus = true) {
     selected = null;
+    document.body.classList.remove("thema-offen");
     const gradeTopics = topics.filter(t => t.grade === grade);
     const areas = [...new Set(gradeTopics.map(t => t.area))];
-    content.innerHTML = `<div class="meta">DEIN LERNWEG · KLASSE ${grade}</div><h2>Was möchtest du heute verstehen?</h2>
-      <p>Wähle links ein Thema oder starte hier mit einem Inhaltsbereich. Du kannst jederzeit zu einer anderen Klasse wechseln.</p>
-      <div class="rule"><strong>Vier Schritte pro Thema</strong><p>Einführung: Bedeutung und Voraussetzungen. Erklärungen: Regeln und Beispiel. Übungen: selbst rechnen mit Rückmeldung. Vertiefung: übertragen, begründen und vernetzen.</p></div>
-      <div class="overview">${areas.map(area => `<article><h3>${escapeHTML(area)}</h3><ul>${gradeTopics.filter(t => t.area === area).map(t => `<li><a href="#${t.id}" data-open="${t.id}">${escapeHTML(t.title)}${additionalTopics.has(t.id) ? " (Vertiefung/Zusatz)" : ""}</a></li>`).join("")}</ul></article>`).join("")}</div>
-      <p class="small muted">Für Klasse 7–9 ist dies ein sortierter Lernpfad innerhalb des gemeinsamen offiziellen Standardzeitraums 7/8/9. Für die genaue Jahresreihenfolge gilt die schuleigene Planung.</p>`;
+    content.innerHTML = `<div class="meta">Klasse ${grade}</div><h2>Was möchtest du heute verstehen?</h2>
+      <p>Tippe auf ein Thema.</p>
+      <p class="vier-schritte">So geht jedes Thema: <b>1 Worum geht’s</b> → <b>2 Ausprobieren</b> → <b>3 Üben</b> → <b>4 🔥 Knobeln</b></p>
+      <div class="overview">${areas.map(area => `<article><h3>${escapeHTML(area)}</h3><ul>${gradeTopics.filter(t => t.area === area).map(t => `<li><a href="#${t.id}" data-open="${t.id}">${escapeHTML(t.title)}${additionalTopics.has(t.id) ? " (Vertiefung/Zusatz)" : ""}</a></li>`).join("")}</ul></article>`).join("")}</div>`;
     renderNavigation();
     if (focus) main.focus();
   }
@@ -923,48 +953,42 @@ aside,.panel{border-color:var(--lo-linie)}
     const allowed = allowedLevels(topic);
     if (practiceLevel !== "alle" && !allowed.includes(practiceLevel)) practiceLevel = "alle";
     const levelInfo = levelGuidance(topic);
-    content.innerHTML = `<div class="meta">LERNPFAD KLASSE ${topic.grade} · ${escapeHTML(topic.area.toLocaleUpperCase("de"))}${additionalTopics.has(topic.id) ? " · VERTIEFUNG/ZUSATZ" : ""}</div>
+    document.body.classList.add("thema-offen");
+    content.innerHTML = `<button type="button" class="alle-themen" data-alle-themen>📚 Alle Themen</button>
+      <div class="meta">Klasse ${topic.grade} · ${escapeHTML(topic.area)}${additionalTopics.has(topic.id) ? " · ⭐ Zusatzthema" : ""}</div>
       <h2>${escapeHTML(topic.title)}</h2>
-      <div class="curriculum"><h3>Bildungsplanbezug Baden-Württemberg</h3>
-        <p><strong>${escapeHTML(curriculumReference(topic))} · Leitidee ${escapeHTML(topicStrand(topic))}</strong></p>
-        <p>${escapeHTML(levelInfo)}</p>
-        <p class="small">Die Jahrgänge 7–9 sind im Bildungsplan gemeinsam ausgewiesen. Die Tags beschreiben die fachliche Leitidee; sie ersetzen nicht die amtlichen Kompetenzformulierungen.</p>
-      </div>
+      <div class="stufen-wahl" role="group" aria-label="Dein Level"><span class="stufen-titel">Dein Level:</span>${["G","M","E"].map(level => `<button type="button" data-practice-level="${level}" aria-pressed="${practiceLevel === level}" ${allowed.includes(level) ? "" : "disabled"}>${STUFE[level]}</button>`).join("")}<button type="button" data-practice-level="alle" aria-pressed="${practiceLevel === "alle"}">Alle</button></div>
       <div class="tabs" role="tablist" aria-label="Lernabschnitte">${sections.map(([id,label]) =>
         `<button type="button" class="tab" role="tab" id="tab-${id}" aria-controls="section-${id}" aria-selected="${id === section}" tabindex="${id === section ? 0 : -1}" data-section="${id}">${label}</button>`).join("")}</div>
       <section class="section" role="tabpanel" tabindex="0" id="section-intro" aria-labelledby="tab-intro" ${section !== "intro" ? "hidden" : ""}>
         <h3>Worum geht es?</h3><p>${escapeHTML(topic.intro)}</p>
-        <div class="rule"><strong>Das solltest du schon können</strong><p>${escapeHTML(topic.prerequisites)}</p></div>
-        <h3>Dein Lernziel</h3><p>Du kannst die folgenden Regeln erklären, das Beispiel nachvollziehen und sie in eigenen Aufgaben anwenden. In der Vertiefung begründest du deine Entscheidung oder überträgst das Verfahren auf eine neue Situation.</p>
-        ${additionalTopics.has(topic.id) ? '<p class="warning">Dieses Thema ist als Vertiefung/Zusatz gekennzeichnet. Prüfe mit deiner Lehrkraft, ob es zu eurem schulinternen Curriculum gehört.</p>' : ""}
-        ${topic.id === "logarithmen" || topic.id === "bedingte-wahrscheinlichkeit" ? '<p class="warning">Dieses Thema ist im Bildungsplan Klasse 10 ausdrücklich dem E-Niveau zugeordnet. Im G- und M-Pfad wird hier keine Pflichtaufgabe vorausgesetzt.</p>' : ""}
-        <button class="primary" type="button" data-section="explain">Mit den Erklärungen starten →</button>
+        <p class="vorwissen"><strong>Das brauchst du:</strong> ${escapeHTML(topic.prerequisites)}</p>
+        ${additionalTopics.has(topic.id) ? '<p class="small muted">⭐ Zusatzthema – frag deine Lehrkraft, ob ihr es macht.</p>' : ""}
+        ${topic.id === "logarithmen" || topic.id === "bedingte-wahrscheinlichkeit" ? '<p class="small muted">🔥 Dieses Thema ist für Profis.</p>' : ""}
+        <button class="primary" type="button" data-section="explain">Los geht’s: Ausprobieren und verstehen →</button>
       </section>
       <section class="section" role="tabpanel" tabindex="0" id="section-explain" aria-labelledby="tab-explain" ${section !== "explain" ? "hidden" : ""}>
-        <div class="concept"><h3>Ein Bild im Kopf</h3><p>${escapeHTML(topicIntuitions[topic.id] || "Verbinde die Formel mit einer Zeichnung oder einer Alltagssituation. Erkläre zuerst, was jede Zahl und jedes Zeichen bedeutet.")}</p></div>
-        <h3>Die wichtigsten Regeln – mit Bedeutung</h3><div class="rule">${paragraphs(topic.rules)}</div>
-        <div class="example"><h3>Schritt für Schritt</h3><p><strong>${escapeHTML(topic.example.question)}</strong></p>
-          <ol>${topic.example.steps.map(step => `<li>${escapeHTML(step)}</li>`).join("")}</ol><p class="result">${escapeHTML(topic.example.result)}</p></div>
-        <p class="warning"><strong>Typischer Fehler:</strong> ${escapeHTML(topic.mistake)}</p>
+        <div class="concept"><h3>💡 Stell dir vor</h3><p>${escapeHTML(topicIntuitions[topic.id] || "Verbinde die Formel mit einer Zeichnung oder einer Alltagssituation. Erkläre zuerst, was jede Zahl und jedes Zeichen bedeutet.")}</p></div>
         ${labMarkup(topic,"explain")}
+        <div class="example"><h3>Beispiel Schritt für Schritt</h3><p><strong>${escapeHTML(topic.example.question)}</strong></p>
+          <ol>${topic.example.steps.map(step => `<li>${escapeHTML(step)}</li>`).join("")}</ol><p class="result">${escapeHTML(topic.example.result)}</p></div>
+        <h3>Merke</h3><div class="rule">${paragraphs(topic.rules)}</div>
+        <p class="warning"><strong>Achtung, typischer Fehler:</strong> ${escapeHTML(topic.mistake)}</p>
         ${topicVisualMarkup(topic)}
         <div class="actions"><button type="button" class="primary" data-section="practice">Jetzt selbst üben →</button></div>
       </section>
       <section class="section" role="tabpanel" tabindex="0" id="section-practice" aria-labelledby="tab-practice" ${section !== "practice" ? "hidden" : ""}>
-        <h3>Üben auf deinem Niveau</h3><p class="level-note">Die Aufgaben sind in diesem Lernangebot abgestuft: G = Einstieg mit überschaubarem Rechenschritt, M = Standardanwendung, E = anspruchsvollere Verknüpfung oder Transfer. Das ist eine didaktische Auswahlhilfe und keine amtliche Einzelzuordnung der Aufgabe. Die Standards, die offiziell nur M/E oder E vorsehen, sind oben ausdrücklich markiert.</p>
-        <div class="level-picker" role="group" aria-label="Übungsniveau wählen">
-          <button type="button" class="level-button" data-practice-level="alle" aria-pressed="${practiceLevel === "alle"}">Alle passenden Aufgaben</button>
-          ${["G","M","E"].map(level => `<button type="button" class="level-button" data-practice-level="${level}" aria-pressed="${practiceLevel === level}" ${allowed.includes(level) ? "" : "disabled"}>${level}-Niveau</button>`).join("")}
-        </div>
-        <p class="small muted">${practiceLevel === "alle" ? `Dieses Thema enthält ${topic.tasks.length} numerische Aufgaben mit Hinweisen und Musterlösungen sowie eine offene Transferaufgabe.` : `Anzeige: ${practiceLevel}-Niveau. Die Aufgaben anderer Niveaus bleiben über „Alle passenden Aufgaben“ erreichbar.`} ${allowed.length < 3 ? `Laut Kompetenzraster ist dieses Teilthema hier für ${allowed.join(" und ")} vorgesehen.` : ""}</p>
-        <div class="concept"><h3>Aufgabenhilfe: So gehst du vor</h3><p><strong>1. Gegebenes markieren:</strong> Unterstreiche Zahlen, Einheiten und wichtige Wörter. <strong>2. Gesuchtes festhalten:</strong> Schreibe auf, was du herausfinden sollst. <strong>3. Rechnen und prüfen:</strong> Notiere mindestens einen Rechenschritt, achte auf die Einheit und frage dich: Passt mein Ergebnis zur Situation?</p></div>
+        <h3>Üben</h3>
+        <p class="task-guide">✏️ Rechne im Heft. Gib unten nur die Zahl ein – die Einheit steht schon daneben.</p>
+        <p class="small muted">${practiceLevel === "alle" ? `Alle ${topic.tasks.length} Aufgaben.` : `Aufgaben für ${STUFE[practiceLevel]}. Oben kannst du dein Level wechseln.`}</p>
+        <details class="so-gehts"><summary>So gehst du vor</summary><p><strong>1. Gegebenes markieren:</strong> Unterstreiche Zahlen, Einheiten und wichtige Wörter. <strong>2. Gesuchtes festhalten:</strong> Schreibe auf, was du herausfinden sollst. <strong>3. Rechnen und prüfen:</strong> Notiere mindestens einen Rechenschritt, achte auf die Einheit und frage dich: Passt mein Ergebnis zur Situation?</p></details>
         ${uniqueVisualMarkup(topicVisualMarkup(topic),"practice")}
         ${labMarkup(topic,"practice")}
         ${topic.tasks.map((task,index) => ({task,index,level:levelForTask(topic,index)}))
           .filter(item => practiceLevel === "alle" || item.level === practiceLevel)
           .map(({task,index,level}) => `<form class="task" data-task="${index}" data-level="${level}" novalidate>
-          <h4>Aufgabe ${index + 1} <span class="task-level">· ${level}-Niveau</span></h4><p>${escapeHTML(task.question)}</p>
-          <p class="task-guide"><strong>Dein Auftrag:</strong> Löse die Aufgabe mit einem nachvollziehbaren Rechenweg. Gib unten nur die Zahl ein${task.unit ? `; die Einheit <strong>${escapeHTML(task.unit)}</strong> steht schon daneben` : ""}.</p>
+          <h4>Aufgabe ${index + 1} <span class="task-level">· ${STUFE[level]}</span></h4><p>${escapeHTML(task.question)}</p>
+          
           <label for="answer-${index}">Dein Ergebnis${task.unit ? ` in ${escapeHTML(task.unit)}` : ""}</label>
           <div class="answer-row"><input id="answer-${index}" name="answer" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="feedback-${index}">
           <span aria-hidden="true">${escapeHTML(task.unit)}</span><button type="submit" class="primary check-button">Prüfen</button></div>
@@ -972,7 +996,7 @@ aside,.panel{border-color:var(--lo-linie)}
           <details><summary>Tipp anzeigen</summary><p>${escapeHTML(task.hint)}</p></details>
           ${labConfig[topic.id] ? '<button type="button" class="secondary lab-jump" data-lab-jump>🔍 Im Modell ausprobieren</button>' : ""}
           <details><summary>Musterlösung mit Rechenweg anzeigen</summary><p class="formula">${escapeHTML(task.solution)}</p></details></form>`).join("")}
-        ${topic.tasks.filter((task,index) => practiceLevel === "alle" || levelForTask(topic,index) === practiceLevel).length === 0 ? `<p class="notice">Für dieses Thema sind keine Aufgaben auf ${practiceLevel}-Niveau hinterlegt. Wechsle zu ${allowed.map(level => `${level}-Niveau`).join(" oder ")}.</p>` : ""}
+        ${topic.tasks.filter((task,index) => practiceLevel === "alle" || levelForTask(topic,index) === practiceLevel).length === 0 ? `<p class="notice">Für dieses Level gibt es hier keine Aufgaben. Wechsle zu ${allowed.map(level => STUFE[level]).join(" oder ")}.</p>` : ""}
         <button type="button" class="primary" data-section="depth">Zur Vertiefung →</button>
       </section>
       <section class="section" role="tabpanel" tabindex="0" id="section-depth" aria-labelledby="tab-depth" ${section !== "depth" ? "hidden" : ""}>
@@ -1131,6 +1155,7 @@ aside,.panel{border-color:var(--lo-linie)}
       <path d="M80 160 L210 205 L350 155 L220 110 Z M220 35 L80 160 M220 35 L350 155 M220 35 L210 205" fill="var(--soft)" stroke="var(--brand)" stroke-width="3"/>
       <path d="M220 35 V110" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>
       <g fill="var(--ink)" font-size="17"><text x="228" y="79">h</text><text x="184" y="218">Grundfläche</text></g></svg></div>`;
+    if (labConfig[id]) return "";
     return `<div class="visual"><h3>Von der Situation zur Mathematik</h3><p>Zeichne die gegebenen Größen zuerst als Zahlengerade, Tabelle oder Skizze. Schreibe danach daneben, welche Beziehung zwischen den Größen gilt und welche Frage du beantworten willst.</p>
       <svg viewBox="0 0 440 125" role="img" aria-label="Lernweg: Situation, mathematische Darstellung, Ergebnis"><rect x="8" y="25" width="125" height="62" rx="10" fill="var(--soft)" stroke="var(--line)"/><rect x="157" y="25" width="125" height="62" rx="10" fill="var(--soft)" stroke="var(--line)"/><rect x="306" y="25" width="125" height="62" rx="10" fill="var(--soft)" stroke="var(--line)"/><path d="M133 56 H157 M282 56 H306" stroke="var(--brand)" stroke-width="3"/><g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="70" y="53">Situation</text><text x="70" y="74">Was weiß ich?</text><text x="220" y="53">Skizze / Term</text><text x="220" y="74">Wie hängt es zusammen?</text><text x="368" y="53">Ergebnis</text><text x="368" y="74">Passt es zur Frage?</text></g></svg></div>`;
   }
@@ -1323,10 +1348,10 @@ aside,.panel{border-color:var(--lo-linie)}
       const W = p.G * p.p / 100, q = view === "down" ? 1 - p.p / 100 : 1 + p.p / 100, newValue = p.G * q;
       let s = "";
       if (view === "bar") {
-        const maxP = Math.max(100, p.p), unit = 440 / maxP, x0 = 70;
+        const maxP = Math.max(100, p.p), unit = 440 / maxP, x0 = 95;
         s += rect(x0, 110, 100 * unit, 60, "var(--surface)", "var(--ink)") + rect(x0, 110, p.p * unit, 60, "var(--brand)", "none", 'opacity=".85"');
         for (const t of [0, 25, 50, 75, 100, ...(p.p > 100 ? [p.p] : [])]) s += line(x0 + t * unit, 100, x0 + t * unit, 180, "var(--ink)", 1) + tx(x0 + t * unit, 92, `${fmt(t)} %`, {anchor: "middle", size: 13}) + tx(x0 + t * unit, 200, fmt(p.G * t / 100), {anchor: "middle", size: 13});
-        s += tx(x0 - 22, 92, "%", {anchor: "end", weight: 700}) + tx(x0 - 22, 200, "Wert", {anchor: "end", weight: 700})
+        s += tx(x0 - 32, 92, "%", {anchor: "end", weight: 700}) + tx(x0 - 32, 200, "Wert", {anchor: "end", weight: 700})
           + arrow(x0, 240, x0 + p.p * unit, 240, "var(--accent)", 3) + tx(x0 + p.p * unit / 2, 265, `W = ${fmt(W)}`, {anchor: "middle", fill: "var(--accent)", weight: 700})
           + tx(x0 + 50 * unit, 40, `G = ${fmt(p.G)} ≙ 100 %`, {anchor: "middle", weight: 700, size: 17});
         return {svg: s, h: 290, alt: `Prozentstreifen: ${fmt(p.p)} Prozent von ${fmt(p.G)} sind ${fmt(W)}.`, summary: `<strong>${fmt(p.p)} % von ${fmt(p.G)} = ${fmt(W)}</strong> · ${fmt(p.p)} % = ${fmt(p.p / 100, 4)}`,
@@ -2193,6 +2218,23 @@ aside,.panel{border-color:var(--lo-linie)}
     const hash = selected ? `#${selected}/${activeSection}` : `#klasse-${grade}`;
     if (location.hash !== hash) location.hash = hash;
   }
+  function renderLehrkraft(focus = true) {
+    selected = null;
+    document.body.classList.add("thema-offen");
+    const tpl = id => document.getElementById(id)?.innerHTML || "";
+    const standard = levelGuidance({id:"", grade:7});
+    const zeilen = topics.map(t => { const h = levelGuidance(t); return `<tr><td>${t.grade}</td><td>${escapeHTML(t.title)}${additionalTopics.has(t.id) ? " (Zusatz)" : ""}</td><td>${escapeHTML(curriculumReference(t))}</td><td>${escapeHTML(topicStrand(t))}</td><td>${h === standard ? "–" : escapeHTML(h)}</td></tr>`; }).join("");
+    content.innerHTML = `<button type="button" class="alle-themen immer" data-alle-themen>← Zur Lernseite</button>
+      <h2>Für Lehrkräfte und Eltern</h2>
+      <p>Hier stehen Bildungsplanbezug, Hinweise und Hintergründe. Die Schülerseiten bleiben dadurch kurz.</p>
+      <h3>Stufen</h3><p>Schülerinnen und Schüler wählen in jedem Thema ihr Level: 🌱 Starter (G-Niveau: Einstieg mit überschaubarem Rechenschritt), 🚀 Könner (M-Niveau: Standardanwendung), 🔥 Profi (E-Niveau: Verknüpfung oder Transfer). Die Wahl filtert die Übungsaufgaben und wird nur auf dem Gerät gespeichert. Die Zuordnung ist eine didaktische Auswahlhilfe; maßgeblich bleibt die Tabelle G/M/E im Bildungsplan.</p>
+      <h3>Bildungsplan</h3>${tpl("lk-orientierung")}${tpl("lk-jahrgang")}
+      <h3>Themen und Bildungsplanbezug</h3><p>${escapeHTML(standard)} In der Spalte „Hinweis“ stehen nur Abweichungen davon.</p>
+      <div class="table-scroll"><table class="lk-tabelle"><thead><tr><th>Klasse</th><th>Thema</th><th>Bezug</th><th>Leitidee</th><th>Hinweis</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+      <h3>Hinweise zur Nutzung</h3>${tpl("lk-hinweise")}`;
+    renderNavigation();
+    if (focus) main.focus();
+  }
   function openTopic(id) {
     const topic = topics.find(t => t.id === id);
     if (!topic) return;
@@ -2202,6 +2244,7 @@ aside,.panel{border-color:var(--lo-linie)}
   function readHash(focus = false) {
     const [id,section] = location.hash.slice(1).split("/");
     if (id === "main") return;
+    if (id === "lehrkraefte") { renderLehrkraft(focus); return; }
     const topic = topics.find(t => t.id === id);
     if (topic) {
       const targetSection = sections.some(([key]) => key === section) ? section : "intro";
@@ -2237,6 +2280,7 @@ aside,.panel{border-color:var(--lo-linie)}
     } else renderNavigation();
   });
   content.addEventListener("click", event => {
+    if (event.target.closest("[data-alle-themen]")) { search.value = ""; renderOverview(); setHash(); window.scrollTo({top:0}); return; }
     const open = event.target.closest("[data-open]");
     if (open) { event.preventDefault(); openTopic(open.dataset.open); return; }
     if (handleLabClick(event)) return;
@@ -2245,7 +2289,8 @@ aside,.panel{border-color:var(--lo-linie)}
     const level = event.target.closest("[data-practice-level]");
     if (level && !level.disabled) {
       practiceLevel = level.dataset.practiceLevel;
-      renderTopic(topics.find(topic => topic.id === selected),"practice",false);
+      try { localStorage.setItem("mathekompass-stufe", practiceLevel); } catch (e) {}
+      renderTopic(topics.find(topic => topic.id === selected),activeSection,false);
       return;
     }
     if (event.target.closest("#run-simulation")) {
@@ -2342,6 +2387,7 @@ aside,.panel{border-color:var(--lo-linie)}
   function mark(src){
     const box=src.closest(BOX)||document.body;
     const targets=[...box.querySelectorAll('[aria-live],[data-lo-ergebnis],output:not(.lo-wert)')].filter(e=>e.offsetParent!==null&&!e.contains(src)&&e.textContent.trim()&&e.textContent.length<400&&!e.querySelector('section,article,h1,h2,h3,.lab,.panel,input,button'));
+    watchMinText(box);liveZoom(box);
     targets.slice(0,4).forEach(e=>{if(e.dataset.loText===e.textContent)return;e.dataset.loText=e.textContent;e.classList.remove('lo-neu');void e.offsetWidth;e.classList.add('lo-neu');});
   }
   function onEdit(e){const t=e.target;if(!(t instanceof HTMLElement))return;
@@ -2355,7 +2401,7 @@ aside,.panel{border-color:var(--lo-linie)}
     t.classList.add('lo-stapel');});}
   function start(){scan(document);remember();stack();
     document.addEventListener('input',onEdit,true);document.addEventListener('change',onEdit,true);
-    new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input[type=range]'))enhance(n);else if(n.querySelector&&n.querySelector('input[type=range]'))scan(n);}})
+    watchZoom(document);watchMinText(document);watchLive();document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a');if(b)setTimeout(()=>{watchLive();document.querySelectorAll(document.documentElement.dataset.loZoomIn||'#lo-nichts').forEach(x=>x.offsetParent&&liveZoom(x));},350);},true);new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('svg[data-lo-zoom]'))watchZoom(n.parentNode);if(n.matches&&n.matches('svg'))watchMinText(n.parentNode||document);else if(n.querySelector&&n.querySelector('svg'))watchMinText(n);else if(n.querySelector&&n.querySelector('svg[data-lo-zoom]'))watchZoom(n);if(n.matches&&n.matches('input[type=range]'))enhance(n);else if(n.querySelector&&n.querySelector('input[type=range]'))scan(n);}})
       .observe(document.body,{childList:true,subtree:true});}
   // Werkzeug für Seiten: färbt in einem Ergebnistext eingestellte Zahlen blau und das Ergebnis nach dem letzten = orange
   function faerbe(el,werte){if(!el)return;const set=new Set((werte||[]).map(v=>fmt(v)).concat((werte||[]).map(String)));
@@ -2369,7 +2415,36 @@ aside,.panel{border-color:var(--lo-linie)}
         parts.push(document.createTextNode(t.slice(last,m.index)));const sp=document.createElement('span');sp.className=cls;sp.textContent=m[0];parts.push(sp);last=m.index+m[0].length;}
       before=(before+t).slice(-20);
       if(!parts.length)return;parts.push(document.createTextNode(t.slice(last)));const f=document.createDocumentFragment();parts.forEach(x=>f.appendChild(x));n.parentNode.replaceChild(f,n);});}
-  window.Lernoptik={faerbe,fmt};
+  // Zeichnung auf ihren Inhalt zuschneiden: viele Bilder sind für eine breite Fläche gebaut, nutzen aber nur einen Teil.
+  // Ergebnis: größere Formen und lesbare Beschriftungen, besonders am Handy. maxZoom begrenzt die Vergrößerung.
+  let zoomSvg=function(svg,maxZoom){if(!svg||!svg.getBBox)return;try{const vb=svg.viewBox&&svg.viewBox.baseVal;if(!vb||!vb.width)return;
+    const bb=svg.getBBox();if(!bb.width||!bb.height)return;const pad=Math.max(8,Math.min(vb.width,vb.height)*0.03);
+    let w=bb.width+2*pad,h=bb.height+2*pad;const z=Math.min(vb.width/w,maxZoom||2.2);if(z<1.15)return;
+    const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;w=Math.max(w,vb.width/z);h=Math.max(h,bb.height+2*pad);
+    svg.setAttribute('viewBox',`${(cx-w/2).toFixed(1)} ${(cy-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);svg.dataset.loZoomFaktor=z.toFixed(2);}catch(e){}};
+  // Automatisch: <svg data-lo-zoom="2.4"> wird zugeschnitten, sobald es sichtbar ist (auch wenn es versteckt erzeugt wurde)
+  const zio='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){zoomSvg(e.target,+e.target.dataset.loZoom||2.2);if(e.target.dataset.loZoomDone)zio.unobserve(e.target);}}),{rootMargin:'200px'}):null;
+  // Mindestschriftgröße in Zeichnungen: kein Text wird am Bildschirm kleiner als min Pixel
+  function minText(svg,min){try{const vb=svg.viewBox&&svg.viewBox.baseVal;const w=svg.getBoundingClientRect().width;if(!vb||!vb.width||!w)return;const k=w/vb.width;
+    svg.querySelectorAll('text').forEach(t=>{const fs=parseFloat(getComputedStyle(t).fontSize)||12;if(fs*k<min)t.style.fontSize=(min/k).toFixed(1)+'px';});}catch(e){}}
+  const _zoom=zoomSvg;zoomSvg=function(svg,max){_zoom(svg,max);minText(svg,+(svg.dataset.loMintext||12));if(svg.getAttribute('viewBox')!==svg.dataset.loVb0)svg.dataset.loZoomDone='1';};
+  function watchZoom(root){(root.querySelectorAll?root:document).querySelectorAll('svg[data-lo-zoom]:not([data-lo-zoom-seen])').forEach(svg=>{svg.dataset.loZoomSeen='1';svg.dataset.loVb0=svg.getAttribute('viewBox')||'';if(zio)zio.observe(svg);else zoomSvg(svg,+svg.dataset.loZoom);});}
+  // Nur Mindestschrift (ohne Zuschneiden) für Zeichnungen, die sich live verändern: <svg data-lo-mintext="12">
+  const mio='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)minText(e.target,+e.target.dataset.loMintext||+document.documentElement.dataset.loMintextPx||12);}),{rootMargin:'200px'}):null;
+  // Bereiche mit Mindestschrift: <html data-lo-mintext-in=".discovery"> – gilt für alle Zeichnungen darin, auch neu erzeugte
+  const mtSel=()=>{const z=document.documentElement.dataset.loMintextIn;return 'svg[data-lo-mintext]:not([data-lo-zoom])'+(z?','+z.split(',').map(x=>x.trim()+' svg[viewBox]:not([data-lo-zoom])').join(','):'');};
+  function watchMinText(root){(root.querySelectorAll?root:document).querySelectorAll(mtSel()).forEach(svg=>{if(!svg.dataset.loMtSeen){svg.dataset.loMtSeen='1';mio&&mio.observe(svg);}minText(svg,+svg.dataset.loMintext||+document.documentElement.dataset.loMintextPx||12);});}
+  // Live-Zuschnitt für Bereiche <html data-lo-zoom-in=".discovery">: nach jeder Änderung aus der Originalgröße neu berechnen
+  function liveZoom(root){const z=document.documentElement.dataset.loZoomIn;if(!z)return;
+    (root.querySelectorAll?root:document).querySelectorAll(z.split(',').map(x=>x.trim()+' svg[viewBox]').join(',')).forEach(svg=>{
+      if(svg.closest('[data-lo-zoom]')&&svg.dataset.loZoom)return;if(!svg.getBoundingClientRect().width)return;
+      if(svg.dataset.loVbLive===undefined||svg.getAttribute('viewBox')!==svg.dataset.loVbSet)svg.dataset.loVbLive=svg.getAttribute('viewBox');
+      const mx=+document.documentElement.dataset.loZoomMax||2,mp=+document.documentElement.dataset.loMintextPx||12;
+      // zuschneiden → Schrift anheben → mit der größeren Schrift noch einmal zuschneiden, damit nichts abgeschnitten wird
+      svg.setAttribute('viewBox',svg.dataset.loVbLive);_zoom(svg,mx);minText(svg,mp);svg.setAttribute('viewBox',svg.dataset.loVbLive);_zoom(svg,mx);minText(svg,mp);svg.dataset.loVbSet=svg.getAttribute('viewBox');});}
+  const lzo='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)liveZoom(e.target);}),{rootMargin:'100px'}):null;
+  function watchLive(){const z=document.documentElement.dataset.loZoomIn;if(!z||!lzo)return;document.querySelectorAll(z).forEach(b=>{if(!b.dataset.loLzSeen){b.dataset.loLzSeen='1';lzo.observe(b);}});}
+  window.Lernoptik={faerbe,fmt,zoomSvg,watchZoom,watchMinText,liveZoom};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
